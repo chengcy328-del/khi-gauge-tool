@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Gauge Tool">
+<meta name="theme-color" content="#0d1b2a">
+<title>Gauge Design — KHI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Share+Tech+Mono&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:#060f18}
+body{background:#0d1b2a;color:#c8dff0;font-family:"Roboto Condensed",sans-serif;font-size:13px;
+  overflow-x:hidden;max-width:480px;margin:0 auto;min-height:100vh;
+  box-shadow:0 0 40px rgba(0,0,0,0.8)}
+
+/* HEADER */
+.hdr{background:#0a1622;border-bottom:2px solid #1a5f8a;padding:8px 12px;
+  position:sticky;top:0;z-index:99;max-width:480px;width:100%}
+.hdr h1{font-size:15px;font-weight:700;color:#29b6e8;letter-spacing:1px;text-transform:uppercase}
+.hdr p{font-size:10px;color:#456;margin-top:1px}
+
+/* TABS */
+.tabs{display:flex;background:#0a1622;border-bottom:1px solid #1a3a55}
+.tab{flex:1;padding:9px 4px;font-family:"Roboto Condensed",sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;background:none;border:none;
+  color:#456;cursor:pointer;border-bottom:3px solid transparent;transition:.15s}
+.tab.on{color:#29b6e8;border-bottom-color:#29b6e8;background:rgba(41,182,232,.05)}
+
+/* PAGES */
+.page{display:none;padding:8px 8px 70px}
+.page.on{display:block}
+
+/* SECTION */
+.sec-hdr{background:#1a3a55;color:#29b6e8;font-size:11px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;padding:5px 10px;
+  border-radius:6px 6px 0 0;margin-top:10px}
+.sec-body{background:#0f1e2d;border:1px solid #1a3a55;border-top:none;
+  border-radius:0 0 6px 6px;padding:8px 10px}
+
+/* INPUT ROWS */
+.irow{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #142030}
+.irow:last-child{border-bottom:none}
+.ilbl{flex:1;font-size:12px;color:#c8dff0}
+.ilbl b{color:#c8dff0;font-size:12px}
+.ilbl .tag{color:#00aa00;font-size:10px;font-weight:700}
+.ival{display:flex;align-items:center;gap:4px}
+input[type=number],select{
+  background:#08121c;border:1.5px solid #1a4060;border-radius:5px;
+  color:#f0c060;font-family:"Share Tech Mono",monospace;font-size:14px;
+  padding:5px 8px;width:86px;text-align:right;outline:none;
+  -webkit-appearance:none;transition:border-color .15s}
+input:focus,select:focus{border-color:#29b6e8}
+.u{font-size:10px;color:#a0c4d8;min-width:26px}
+
+/* CALC BOXES */
+.cboxes{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
+.cbox{background:#08121c;border:1px solid #1a4060;border-radius:6px;padding:5px 8px}
+.cbox.full{grid-column:1/-1}
+.cbox .cl{font-size:9px;color:#a0c4d8;text-transform:uppercase;letter-spacing:.5px}
+.cbox .cv{font-family:"Share Tech Mono",monospace;font-size:17px;color:#29b6e8;margin-top:1px}
+.cbox .cu{font-size:9px;color:#a0c4d8}
+
+/* N-ROW */
+.nrow{display:flex;align-items:center;gap:8px;background:#0f2030;
+  border:1px dashed #1a5f8a;border-radius:6px;padding:8px 10px;margin-top:8px}
+.nlbl{flex:1;font-size:13px;font-weight:700;color:#c8dff0;text-transform:uppercase;letter-spacing:.5px}
+input.ninp{width:58px;font-size:20px;text-align:center;padding:5px;color:#f0c060}
+
+/* BUTTON */
+.gbtn{width:100%;margin-top:10px;background:linear-gradient(135deg,#1a5f8a,#29b6e8);
+  border:none;border-radius:8px;color:#fff;font-family:"Roboto Condensed",sans-serif;
+  font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  padding:12px;cursor:pointer;-webkit-appearance:none;transition:.15s}
+.gbtn:active{opacity:.85;transform:scale(.98)}
+
+/* TABLE TITLE */
+.ttl{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#29b6e8;
+  text-transform:uppercase;padding:10px 2px 5px;border-bottom:1px solid #1a3a55;margin-bottom:6px}
+
+/* GAUGE CARDS */
+.gcard{border-radius:8px;margin-bottom:6px;overflow:hidden;border:1px solid #1a3a55;animation:si .2s ease}
+@keyframes si{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.gcard.ov,.gcard.un{border-color:#a0622a}
+.gcard.cl{border-color:#1e4428}
+.gh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px}
+.gcard.ov .gh,.gcard.un .gh{background:rgba(160,98,42,.2);color:#f4a261}
+.gcard.cl .gh{background:rgba(45,198,83,.09);color:#2dc653}
+.gl{font-size:13px;font-weight:700;letter-spacing:.5px}
+.gb{font-size:9px;padding:2px 7px;border-radius:10px;font-weight:700;letter-spacing:.5px}
+.gcard.ov .gb,.gcard.un .gb{background:rgba(244,162,97,.15);color:#f4a261;border:1px solid #a06030}
+.gcard.cl .gb{background:rgba(45,198,83,.12);color:#2dc653;border:1px solid #1e6030}
+
+/* 3-col inputs inside card */
+.minps{background:#091520;padding:7px 10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.mf label{font-size:9px;color:#a0c4d8;text-transform:uppercase;letter-spacing:.3px;display:block;margin-bottom:3px}
+.mf input{width:100%;font-size:13px;padding:5px 4px;text-align:center}
+
+/* results */
+.mres{background:#0b1822;padding:6px 10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 8px}
+.mr .mrl{font-size:9px;color:#a0c4d8;text-transform:uppercase;letter-spacing:.3px}
+.mr .mrv{font-family:"Share Tech Mono",monospace;font-size:12px;color:#29b6e8;margin-top:1px}
+.mr.wide{grid-column:1/-1}
+.mr .mrd{font-size:11px;color:#c8dff0;margin-top:2px;line-height:1.3}
+
+/* status */
+.sok{background:#0c2214;color:#2dc653;border-radius:4px;padding:2px 8px;
+  font-size:10px;font-weight:700;letter-spacing:.5px;display:inline-block}
+.serr{background:#220c0c;color:#e63946;border-radius:4px;padding:3px 8px;
+  font-size:10px;font-weight:700;display:inline-block;line-height:1.5}
+.sdsh{color:#456;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>⬡ Gauge Design Tool</h1>
+  <p>Kein Hing Industry Sdn Bhd &nbsp;|&nbsp; Engineering Dept</p>
+</div>
+
+<div class="tabs">
+  <button class="tab on"  onclick="sw('ring',this)">RING GAUGE<br><span style="font-size:9px;letter-spacing:0">(Outer Ø)</span></button>
+  <button class="tab"     onclick="sw('plug',this)">PLUG GAUGE<br><span style="font-size:9px;letter-spacing:0">(Inner Ø)</span></button>
+</div>
+
+<!-- ═══════════ RING GAUGE ═══════════ -->
+<div id="pg-ring" class="page on">
+  <div class="sec-hdr">Part Drawing Specs &nbsp;<span style="color:#00aa00;font-size:10px">(Outer Diameter)</span></div>
+  <div class="sec-body">
+    <div class="irow"><div class="ilbl"><b>Nominal OD</b></div>
+      <div class="ival"><input type="number" id="r_nom" value="24.580" step="0.001" oninput="rc()"><span class="u">mm</span></div></div>
+    <div class="irow"><div class="ilbl"><b>Upper Tol (+)</b></div>
+      <div class="ival"><input type="number" id="r_hi" value="0.030" step="0.001" oninput="rc()"><span class="u">mm</span></div></div>
+    <div class="irow"><div class="ilbl"><b>Lower Tol (−)</b></div>
+      <div class="ival"><input type="number" id="r_lo" value="0.030" step="0.001" oninput="rc()"><span class="u">mm</span></div></div>
+    <div class="cboxes">
+      <div class="cbox"><div class="cl">USL</div><div class="cv" id="r_usl">24.610</div><div class="cu">mm</div></div>
+      <div class="cbox"><div class="cl">LSL</div><div class="cv" id="r_lsl">24.550</div><div class="cu">mm</div></div>
+      <div class="cbox full"><div class="cl">Tolerance Range</div><div class="cv" id="r_rng">0.060</div><div class="cu">mm</div></div>
+    </div>
+  </div>
+
+  <div class="sec-hdr">Gauge Parameters</div>
+  <div class="sec-body">
+    <div class="irow"><div class="ilbl"><b>Clearance</b> <span style="color:#456;font-size:10px">(mm/side)</span></div>
+      <div class="ival"><input type="number" id="r_clr" value="0.005" step="0.001" oninput="rc()"><span class="u">mm</span></div></div>
+    <div class="cboxes">
+      <div class="cbox full"><div class="cl">2 × Clearance (Ring ID offset)</div><div class="cv" id="r_2c">0.010</div><div class="cu">mm</div></div>
+    </div>
+  </div>
+
+  <div class="nrow">
+    <div class="nlbl">Ring Levels</div>
+    <input type="number" class="ninp" id="r_n" value="7" min="2" max="20" oninput="rr()">
+    <span class="u">pcs</span>
+  </div>
+  <div class="ttl" style="margin-top:10px">▸ Ring Gauge Manual Entry</div>
+  <div id="rt"></div>
+  <button class="gbtn" onclick="rc()">⟳ RECALCULATE ALL</button>
+</div>
+
+<!-- ═══════════ PLUG GAUGE ═══════════ -->
+<div id="pg-plug" class="page">
+  <div class="sec-hdr">Part Drawing Specs &nbsp;<span style="color:#00aa00;font-size:10px">(Inner Diameter)</span></div>
+  <div class="sec-body">
+    <div class="irow"><div class="ilbl"><b>Nominal ID</b></div>
+      <div class="ival"><input type="number" id="p_nom" value="10.000" step="0.001" oninput="pc()"><span class="u">mm</span></div></div>
+    <div class="irow"><div class="ilbl"><b>Upper Tol (+)</b></div>
+      <div class="ival"><input type="number" id="p_hi" value="0.100" step="0.001" oninput="pc()"><span class="u">mm</span></div></div>
+    <div class="irow"><div class="ilbl"><b>Lower Tol (−)</b></div>
+      <div class="ival"><input type="number" id="p_lo" value="0.100" step="0.001" oninput="pc()"><span class="u">mm</span></div></div>
+    <div class="cboxes">
+      <div class="cbox"><div class="cl">USL</div><div class="cv" id="p_usl">10.100</div><div class="cu">mm</div></div>
+      <div class="cbox"><div class="cl">LSL</div><div class="cv" id="p_lsl">9.900</div><div class="cu">mm</div></div>
+      <div class="cbox full"><div class="cl">Tolerance Range</div><div class="cv" id="p_rng">0.200</div><div class="cu">mm</div></div>
+    </div>
+  </div>
+
+  <div class="sec-hdr">Gauge Parameters</div>
+  <div class="sec-body">
+    <div class="irow"><div class="ilbl"><b>Clearance</b> <span style="color:#456;font-size:10px">(mm/side)</span></div>
+      <div class="ival"><input type="number" id="p_clr" value="0.005" step="0.001" oninput="pc()"><span class="u">mm</span></div></div>
+    <div class="cboxes">
+      <div class="cbox full"><div class="cl">2 × Clearance (Plug OD offset)</div><div class="cv" id="p_2c">0.010</div><div class="cu">mm</div></div>
+    </div>
+  </div>
+
+  <div class="nrow">
+    <div class="nlbl">Pin Levels</div>
+    <input type="number" class="ninp" id="p_n" value="5" min="2" max="20" oninput="pr()">
+    <span class="u">pcs</span>
+  </div>
+  <div class="ttl" style="margin-top:10px">▸ Plug Gauge Manual Entry</div>
+  <div id="pt"></div>
+  <button class="gbtn" onclick="pc()">⟳ RECALCULATE ALL</button>
+</div>
+
+<script>
+const r3=v=>Math.round(v*1000)/1000;
+const f3=v=>typeof v==="number"?v.toFixed(3):v;
+const gn=id=>parseFloat(document.getElementById(id).value)||0;
+
+function sw(tab,btn){
+  document.querySelectorAll(".page").forEach(e=>e.classList.remove("on"));
+  document.querySelectorAll(".tab").forEach(e=>e.classList.remove("on"));
+  document.getElementById("pg-"+tab).classList.add("on");
+  btn.classList.add("on");
+}
+
+/* ══ SHARED card builder ══ */
+function buildCards(container, MD, N, off, USL, LSL, isPlug){
+  container.innerHTML="";
+  for(let i=0;i<N;i++){
+    const isMax=i===0, isMin=i===N-1;
+    const cls=isMax?"ov":isMin?"un":"cl";
+    const lbl=isMax?"MAX NO-GO":isMin?"MIN NO-GO":
+              (isPlug?`Pin ${String(i).padStart(2,"0")}`:`Ring ${String(i).padStart(2,"0")}`);
+    const badge=isMax?"OVERSIZE GATE":isMin?"UNDERSIZE GATE":"CLASSIFICATION";
+    const d=MD[i];
+    const div=document.createElement("div");
+    div.className=`gcard ${cls}`;
+    const odlbl=isPlug?"Plug OD (mm)":"Ring ID (mm)";
+    div.innerHTML=`
+      <div class="gh"><span class="gl">${lbl}</span><span class="gb">${badge}</span></div>
+      <div class="minps">
+        <div class="mf"><label>${odlbl}</label>
+          <input type="number" step="0.001" value="${d.od.toFixed(3)}" id="${isPlug?"p":"r"}od${i}" oninput="${isPlug?"pu":"ru"}(${i})"></div>
+        <div class="mf"><label>MTOL + (mm)</label>
+          <input type="number" step="0.001" value="${d.mp.toFixed(3)}" id="${isPlug?"p":"r"}mp${i}" oninput="${isPlug?"pu":"ru"}(${i})"></div>
+        <div class="mf"><label>MTOL − (mm)</label>
+          <input type="number" step="0.001" value="${d.mm.toFixed(3)}" id="${isPlug?"p":"r"}mm${i}" oninput="${isPlug?"pu":"ru"}(${i})"></div>
+      </div>
+      <div class="mres" id="${isPlug?"p":"r"}res${i}"></div>`;
+    container.appendChild(div);
+  }
+}
+
+function calcRow(i, MD, N, off, USL, LSL, isPlug, pfx){
+  const res=document.getElementById(`${pfx}res${i}`); if(!res)return;
+  const d=MD[i], isMax=i===0, isMin=i===N-1;
+  const fabMax=r3(d.od+d.mp), fabMin=r3(d.od-d.mm);
+
+  let limit, band, stat;
+  if(isPlug){
+    // Plug: ID Limit = OD + 2×clr
+    // MAX NO-GO worst case: FabMax + 2×clr ≤ USL
+    // MIN NO-GO worst case: FabMin + 2×clr ≥ LSL
+    // mid: nominal + 2×clr
+    limit = isMax?r3(fabMax+off): isMin?r3(fabMin+off): r3(d.od+off);
+    if(isMax){
+      band=`Part ID < ${f3(limit)} mm → PLUG TOO BIG [REJECT]`;
+      stat=limit<=USL+0.00001
+        ?"<span class=\"sok\">✓ OK</span>"
+        :"<span class=\"serr\">DESIGN FAILURE<br>PLS REDUCE MAX NO-GO SIZE</span>";
+    }else if(isMin){
+      band=`Part ID > ${f3(limit)} mm → PLUG TOO SMALL [REJECT]`;
+      stat=limit>=LSL-0.00001
+        ?"<span class=\"sok\">✓ OK</span>"
+        :"<span class=\"serr\">DESIGN FAILURE<br>PLS INCREASE MIN NO-GO SIZE</span>";
+    }else{
+      band=`Part ID around ${f3(limit)} mm [CLASSIFICATION]`;
+      stat="<span class=\"sdsh\">—</span>";
+    }
+  }else{
+    // Ring: OD Limit = ID - 2×clr
+    // MAX NO-GO worst case: FabMax - 2×clr ≤ USL
+    // MIN NO-GO worst case: FabMin - 2×clr ≥ LSL
+    limit = isMax?r3(fabMax-off): isMin?r3(fabMin-off): r3(d.od-off);
+    if(isMax){
+      band=`Part OD > ${f3(limit)} mm → OVERSIZE [REJECT]`;
+      stat=limit<=USL+0.00001
+        ?"<span class=\"sok\">✓ OK</span>"
+        :"<span class=\"serr\">DESIGN FAILURE<br>PLS REDUCE MAX NO-GO SIZE</span>";
+    }else if(isMin){
+      band=`Part OD < ${f3(limit)} mm → UNDERSIZE [REJECT]`;
+      stat=limit>=LSL-0.00001
+        ?"<span class=\"sok\">✓ OK</span>"
+        :"<span class=\"serr\">DESIGN FAILURE<br>PLS INCREASE MIN NO-GO SIZE</span>";
+    }else{
+      const step=N>1?r3((USL-LSL)/(N-1)):0;
+      band=`Part OD: ${f3(r3(limit-step))} ~ ${f3(limit)} mm [PASS]`;
+      stat="<span class=\"sdsh\">—</span>";
+    }
+  }
+  res.innerHTML=`
+    <div class="mr"><div class="mrl">Fab MAX</div><div class="mrv">${f3(fabMax)} mm</div></div>
+    <div class="mr"><div class="mrl">Fab MIN</div><div class="mrv">${f3(fabMin)} mm</div></div>
+    <div class="mr"><div class="mrl">Worst-Case ${isPlug?"ID":"OD"} Limit</div><div class="mrv">${f3(limit)} mm</div></div>
+    <div class="mr wide"><div class="mrl">Status</div><div style="margin-top:3px">${stat}</div></div>
+    <div class="mr wide"><div class="mrl">Detection Band</div><div class="mrd">${band}</div></div>`;
+}
+
+/* ══ RING GAUGE ══ */
+let RD=[];
+function rr(){
+  const N=Math.max(2,Math.min(20,parseInt(document.getElementById("r_n").value)||7));
+  const nom=gn("r_nom"),hi=gn("r_hi"),lo=gn("r_lo"),clr=gn("r_clr");
+  const USL=r3(nom+hi),off=r3(clr*2),step=N>1?r3((hi+lo)/(N-1)):hi+lo;
+  while(RD.length<N){
+    const i=RD.length;
+    RD.push({od:r3(USL+off-i*step),mp:0.003,mm:0.003});
+  }
+  RD=RD.slice(0,N);
+  buildCards(document.getElementById("rt"),RD,N,off,USL,r3(nom-lo),false);
+  rc();
+}
+function ru(i){
+  RD[i].od=parseFloat(document.getElementById(`rod${i}`).value)||0;
+  RD[i].mp=parseFloat(document.getElementById(`rmp${i}`).value)||0;
+  RD[i].mm=parseFloat(document.getElementById(`rmm${i}`).value)||0;
+  const nom=gn("r_nom"),hi=gn("r_hi"),lo=gn("r_lo"),clr=gn("r_clr");
+  const N=RD.length,USL=r3(nom+hi),LSL=r3(nom-lo),off=r3(clr*2);
+  calcRow(i,RD,N,off,USL,LSL,false,"r");
+}
+function rc(){
+  const nom=gn("r_nom"),hi=gn("r_hi"),lo=gn("r_lo"),clr=gn("r_clr");
+  const USL=r3(nom+hi),LSL=r3(nom-lo),off=r3(clr*2);
+  document.getElementById("r_usl").textContent=f3(USL);
+  document.getElementById("r_lsl").textContent=f3(LSL);
+  document.getElementById("r_rng").textContent=f3(r3(USL-LSL));
+  document.getElementById("r_2c").textContent=f3(off);
+  const N=RD.length;
+  for(let i=0;i<N;i++) calcRow(i,RD,N,off,USL,LSL,false,"r");
+}
+
+/* ══ PLUG GAUGE ══ */
+let PD=[];
+function pr(){
+  const N=Math.max(2,Math.min(20,parseInt(document.getElementById("p_n").value)||5));
+  const nom=gn("p_nom"),hi=gn("p_hi"),lo=gn("p_lo"),clr=gn("p_clr");
+  const USL=r3(nom+hi),LSL=r3(nom-lo),off=r3(clr*2);
+  const step=N>1?r3((hi+lo)/(N-1)):hi+lo;
+  while(PD.length<N){
+    const i=PD.length;
+    // Plug OD default: MAX NO-GO = USL - 2×clr, MIN NO-GO = LSL - 2×clr
+    PD.push({od:r3(USL-off-i*step),mp:0.003,mm:0.003});
+  }
+  PD=PD.slice(0,N);
+  buildCards(document.getElementById("pt"),PD,N,off,USL,LSL,true);
+  pc();
+}
+function pu(i){
+  PD[i].od=parseFloat(document.getElementById(`pod${i}`).value)||0;
+  PD[i].mp=parseFloat(document.getElementById(`pmp${i}`).value)||0;
+  PD[i].mm=parseFloat(document.getElementById(`pmm${i}`).value)||0;
+  const nom=gn("p_nom"),hi=gn("p_hi"),lo=gn("p_lo"),clr=gn("p_clr");
+  const N=PD.length,USL=r3(nom+hi),LSL=r3(nom-lo),off=r3(clr*2);
+  calcRow(i,PD,N,off,USL,LSL,true,"p");
+}
+function pc(){
+  const nom=gn("p_nom"),hi=gn("p_hi"),lo=gn("p_lo"),clr=gn("p_clr");
+  const USL=r3(nom+hi),LSL=r3(nom-lo),off=r3(clr*2);
+  document.getElementById("p_usl").textContent=f3(USL);
+  document.getElementById("p_lsl").textContent=f3(LSL);
+  document.getElementById("p_rng").textContent=f3(r3(USL-LSL));
+  document.getElementById("p_2c").textContent=f3(off);
+  const N=PD.length;
+  for(let i=0;i<N;i++) calcRow(i,PD,N,off,USL,LSL,true,"p");
+}
+
+rr(); pr();
+</script>
+</body>
+</html>
