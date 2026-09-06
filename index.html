@@ -185,7 +185,12 @@ input.ninp{width:58px;font-size:20px;text-align:center;padding:5px;color:#f0c060
 <div class="hdr no-print">
   <div style="display:flex;justify-content:space-between;align-items:flex-start">
     <div>
-      <h1>⬡ Gauge Design Tool</h1>
+      <div style="display:flex;align-items:baseline;gap:8px">
+        <h1>⬡ Gauge Design Tool</h1>
+        <span style="font-size:11px;color:#a0c4d8;font-family:Share Tech Mono,monospace;
+          background:#0a2535;border:1px solid #1a5f8a;border-radius:4px;
+          padding:1px 6px;letter-spacing:.5px" id="app_ver">v1.0</span>
+      </div>
       <p>Kein Hing Industry Sdn Bhd &nbsp;|&nbsp; Engineering Dept</p>
     </div>
     <div style="text-align:right">
@@ -695,14 +700,6 @@ function doPrint(){
 rr(); pr(); rc();
 </script>
 </div><!-- /app -->
-<script>
-if("serviceWorker" in navigator){
-  window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("service-worker.js")
-      .then(r=>console.log("SW registered",r.scope))
-      .catch(e=>console.log("SW error",e));
-  });
-}
-</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("service-worker.js");});}</script>
 </body>
 </html>

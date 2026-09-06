@@ -1,4 +1,4 @@
-const CACHE = 'khi-gauge-v1';
+const CACHE = 'khi-gauge-v202609060745';
 const ASSETS = [
   '/khi-gauge-tool/',
   '/khi-gauge-tool/index.html',
